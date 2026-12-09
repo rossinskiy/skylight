@@ -15,7 +15,7 @@ const page = (title, description, body, scripts = "") => `<!doctype html>
 </head>
 <body id="top">
 <a class="skip" href="#main">Skip to content</a>
-<header><a class="brand" href="/"><img src="/favicon.svg" alt="">Skylight</a><nav><a href="/#how">How it works</a><a href="/#faq">FAQ</a>${theme}</nav></header>
+<header><a class="brand" href="/"><img src="/favicon.svg" alt="">Skylight</a><nav><a href="/#games">Games</a><a href="/#how">How it works</a><a href="/#faq">FAQ</a>${theme}</nav></header>
 ${body}
 <div class="note" data-note hidden><span>Sites you open may save cookies in this browser.</span><button class="icon" type="button">OK</button></div>
 <footer><a href="/privacy">Privacy Policy</a><a href="/terms">Terms &amp; Conditions</a><p>&copy; <span data-year></span> Skylight. <a href="https://github.com/rossinskiy/skylight">Source code</a>, AGPL-3.0. Built on Scramjet by Mercury Workshop.</p></footer>
@@ -25,6 +25,36 @@ ${scripts}
 `;
 const text = (title, body) => page(`${title} · Skylight`, `${title} for the Skylight web proxy.`, `<main class="page" id="main"><h1>${title}</h1><p>Last updated: 8 December 2026</p>${body}</main>`);
 const icon = (action, label, d) => `<button class="icon" type="button" data-action="${action}" aria-label="${label}"><svg viewBox="0 0 24 24"><path d="${d}"/></svg></button>`;
+
+const games = [
+  ["2048", "https://play2048.co/"], ["Bloxorz", "https://www.coolmathgames.com/0-bloxorz"],
+  ["Drift Hunters", "https://www.crazygames.com/game/drift-hunters"], ["Google Feud", "https://googlefeud.com/"],
+  ["Happy Wheels", "https://totaljerkface.com/happy_wheels.tjf"], ["Krunker", "https://krunker.io/"],
+  ["Minecraft Classic", "https://classic.minecraft.net/"],
+  ["Paper.io", "https://paper-io.com/"], ["PolyTrack", "https://www.kodub.com/apps/polytrack"],
+  ["Run 3", "https://www.coolmathgames.com/0-run-3"], ["Shell Shockers", "https://shellshock.io/"],
+  ["skribbl.io", "https://skribbl.io/"], ["Slither.io", "https://slither.io/"],
+  ["Slope", "https://www.coolmathgames.com/0-slope"],
+  ["Smash Karts", "https://smashkarts.io/"],
+  ["Subway Surfers", "https://poki.com/en/g/subway-surfers"],
+  ["TETR.IO", "https://tetr.io/"],
+  ["Tiny Fishing", "https://www.coolmathgames.com/0-tiny-fishing"],
+];
+// Titles without a fixed official address open a search for the game inside the proxy.
+const more = "space waves|retro bowl|geometry dash|drive mad|bitlife|slope|basket random|getting over it|stone grass mowing simulator|subway surfers|Moto X3M|Moto X3M 2|Moto X3M 3|Moto X3M Winter|Moto X3M Spooky Land|Moto X3M Pool Party|cluster rush|ragdoll archers|stickman hook|count masters|Football Bros|Snow Rider 3D|granny|granny 2|BuildNow.gg|Schoolboy Runaway|solar smash|escape road|escape road 2|escape road 3|escape road city 2|tomb of the mask|krillion|Backflip Dive 3D|ragdoll hit|level devil|cookie clicker|survival race|they are coming|steal a brainrot|basketball stars|drift hunters|five nights at freddys|five nights at freddys 2|five nights at freddys 3|five nights at freddys 4|five nights at freddy's 4 halloween|five nights at freddy's sister location|five nights at freddy's pizzeria simulator|five nights at freddy's ucn|Crazy Cattle 3D|stack|block blast|Baseball Bros|brawl simulator 3d|sky riders|the world's hardest game|8 ball billiards classic|soccer random|drift boss|we become what we behold|coreball|backrooms|Bowmasters|ragdoll drop|monster tracks|stackball|slow roads|crossy road|crossy road space|stickman gta city|basket bros|Yohoho.io|retro bowl college|Dumb Ways to Die|hollow knight|hollow knight silksong|melon playground|friday night funkin'|people playground|bouncemasters|raft|tunnel rush|iron snout|turball.io|Super Mario 64|fruit ninja|Bad Parenting|eggy car|surviv.io|boxity.io|mega car jumps|blackjack|get yoked|snakery|getaway shootout|boxing random|volley random|madalin stunt cars 2|madalin stunt cars 3|bank robbery 2|untitled goose game|temple run 2|gobble|henry stickmin escaping the prison|henry stickmin fleeing the complex|bendy and the ink machine|dogeminer|smash karts|idle mining empire|idle lumber inc|angry birds|OvO|pixel gun 3d|plants vs zombies|plants vs zombies 2|doodle jump|Tattletail|jetpack joyride|papery planes|blumgi ball|blumgi soccer|blumgi slime|blumgi bounce|blumgi merge|blumgi rocket|bad piggies|monkey mart|papas wingeria|papas sushiria|cut the rope|steal an egg|PolyTrack".split("|");
+const known = new Set(games.map(([name]) => name.toLowerCase()));
+for (const name of more) {
+  if (!known.has(name.toLowerCase())) games.push([name, "https://duckduckgo.com/?q=" + encodeURIComponent(name + " play online")]);
+}
+games.sort((a, b) => a[0].localeCompare(b[0]));
+function iconFor(url) {
+  if (url.includes("duckduckgo.com")) return "";
+  try {
+    const h = new URL(url).hostname;
+    return `<img src="https://www.google.com/s2/favicons?domain=${h}&sz=64" alt="" loading="lazy" aria-hidden="true">`;
+  } catch { return ""; }
+}
+const tiles = games.map(([name, url]) => `<button type="button" class="tile" data-url="${url}">${iconFor(url)}<span>${name}</span></button>`).join("");
 
 writeFileSync("public/index.html", page(
   "Skylight · a self-hosted web proxy",
@@ -36,6 +66,11 @@ writeFileSync("public/index.html", page(
 <p class="lead">Type an address or a search. The page loads inside this tab, and the proxy itself never asks for a captcha.</p>
 <form class="search" id="go"><input id="q" aria-label="Address or search" placeholder="example.com or a search" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="button">Open</button></form>
 <p class="status" id="status" role="status"></p>
+</section>
+<section id="games"><h2>Games</h2>
+<input id="filter" class="filter" type="search" aria-label="Filter games" placeholder="Filter games" autocomplete="off">
+<div class="tiles">${tiles}</div>
+<p class="status" id="none" hidden>No game with that name. Type it in the search at the top.</p>
 </section>
 <section class="band" id="how"><h2>How it works</h2><ul class="rows">
 <li><strong>A service worker catches requests</strong><span>Scramjet rewrites each page so its links and scripts keep going through your server.</span></li>
