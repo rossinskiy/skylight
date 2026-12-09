@@ -41,3 +41,7 @@ The proxy has no captcha of its own. Sites can still show theirs, usually to dat
 ## License
 
 AGPL-3.0-only. If you host a modified copy, publish your source.
+
+## Disguise and password
+
+Set `SITE_PASSWORD` and visitors see a houseplant care page. Typing the password into its search box opens the proxy until the browser is closed. Use a password nobody would search for.
